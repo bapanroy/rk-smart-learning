@@ -1,0 +1,57 @@
+
+// prisma/schema/course.prisma
+
+enum PlaybackState {
+  UPLOADING
+  PROCESSING
+  PUBLISHED
+  FAILED
+}
+
+model Course {
+  id              String       @id @default(uuid())
+  title           String
+  description     String?
+  price           Decimal      @db.Decimal(10, 2)
+  isPublished     Boolean      @default(false)
+  
+  // Timestamps
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  // Foreign Key
+  instructorId    String
+  
+  // Relationships
+  // References the 'User' model (from user.prisma)
+  instructor      User         @relation("InstructorCourses", fields: [instructorId], references: [id], onDelete: Cascade)
+  
+  // A course can have multiple lessons and enrollments
+  lessons         Lesson[]
+  // References the 'Enrollment' model (from enrollment.prisma)
+  enrollments     Enrollment[]
+}
+
+model Lesson {
+  id              String        @id @default(uuid())
+  title           String
+  
+  // Cloudflare R2 / S3 Storage Keys
+  videoS3Key      String?
+  hlsUrl          String?
+  pdfS3Key        String?       // Added this for your secure PDF attachments
+  
+  durationSeconds Int           @default(0)
+  sequenceOrder   Int
+  status          PlaybackState @default(UPLOADING)
+  
+  // Timestamps
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Foreign Key
+  courseId        String
+  
+  // Relationships
+  course          Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
