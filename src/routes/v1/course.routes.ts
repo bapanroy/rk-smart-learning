@@ -1,41 +1,66 @@
 import { Router } from 'express';
-import { courseController } from '../../controllers/course.controller';
-import { authenticate } from '../../middlewares/auth.middleware';
-import { restrictTo } from '../../middlewares/role.middleware';
+
+import {
+  courseController,
+} from '../../controllers/course.controller';
+
+import {
+  authenticate,
+} from '../../middlewares/auth.middleware';
 
 const router = Router();
 
-// ==========================================
-// PUBLIC ROUTES
-// ==========================================
-router.get('/:id', courseController.getCourse);
-
-// ==========================================
-// PROTECTED ROUTES
-// ==========================================
-
-// Apply authentication to all routes below this line
-router.use(authenticate);
-
-// Instructors and Admins can create courses
-router.post(
-    '/', 
-    restrictTo('INSTRUCTOR', 'ADMIN'), 
-    courseController.createCourse
+/**
+ * Get all courses
+ *
+ * GET /api/v1/courses
+ */
+router.get(
+  '/',
+  courseController.getCourses
 );
 
-// ONLY Admins can delete a course completely
+/**
+ * Get single course
+ *
+ * GET /api/v1/courses/:id
+ */
+router.get(
+  '/:id',
+  courseController.getCourse
+);
+
+/**
+ * Create course
+ *
+ * POST /api/v1/courses
+ */
+router.post(
+  '/',
+  authenticate,
+  courseController.createCourse
+);
+
+/**
+ * Delete course
+ *
+ * DELETE /api/v1/courses/:id
+ */
 router.delete(
-    '/:id', 
-    restrictTo('ADMIN'), 
-    courseController.deleteCourse
+  '/:id',
+  authenticate,
+  courseController.deleteCourse
 );
 
-// ONLY Students can enroll (Instructors shouldn't buy their own courses)
+/**
+ * Enroll student
+ *
+ * POST /api/v1/courses/:id/enroll
+ */
 router.post(
-    '/:id/enroll', 
-    restrictTo('STUDENT'), 
-    courseController.enrollStudent
+  '/:id/enroll',
+  authenticate,
+  courseController.enrollStudent
 );
 
 export default router;

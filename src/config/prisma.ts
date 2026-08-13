@@ -1,18 +1,21 @@
-// src/config/prisma.ts
 import 'dotenv/config';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 
-declare global {
-    var prisma: PrismaClient | undefined;
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error(
+    'DATABASE_URL is not defined in .env'
+  );
 }
 
-const prisma = global.prisma || new PrismaClient({
-    // Removed datasourceUrl. Prisma will automatically use process.env.DATABASE_URL
-    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+const adapter = new PrismaPg({
+  connectionString,
 });
 
-if (process.env.NODE_ENV !== 'production') {
-    global.prisma = prisma;
-}
+const prisma = new PrismaClient({
+  adapter,
+});
 
 export default prisma;
